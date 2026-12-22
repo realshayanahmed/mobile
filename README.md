@@ -8,26 +8,15 @@ A full-stack starter for a Pakistani mobile shop management system.
 - VS Code
 
 ## Run locally
-
-### 1. Backend
 ```bash
-cd backend
-cp .env.example .env
+cp .env.example .env   # then fill in your values
 npm install
-npm run dev
+npm run dev:server     # terminal 1: backend
+npm run dev            # terminal 2: website
 ```
-Set `MONGODB_URI` and a long random `JWT_SECRET` in `backend/.env`.
 
-### 2. Frontend
-Open another terminal:
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open the Vite URL shown in the terminal.
-
-The first time you open the app it asks you to create the owner account.
+## Deploy on Vercel
+Import this repository and set `MONGODB_URI` and `JWT_SECRET` in the project's environment variables.
 
 ## Included
 Login, inventory, sales, purchases, customers, suppliers, expenses, cash register,

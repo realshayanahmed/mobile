@@ -22,13 +22,17 @@ import { Expense } from "./models/Expense.js";
 // Fixes "querySrv ECONNREFUSED" when the system DNS refuses MongoDB Atlas lookups.
 if (env.MONGODB_URI.startsWith("mongodb+srv://")) dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
-const app = express();
+export const app = express();
+// Vercel sits in front of the app, so read the visitor's IP from its proxy header (needed for rate limiting).
+app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: env.FRONTEND_ORIGIN, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 2000 }));
 app.get("/", (_req, res) => res.json({ name: "Mobile Shop API", status: "running" }));
+// Connect on the first request; later requests reuse the same connection.
+app.use("/api", (_req, _res, next) => { connectDatabase().then(() => next(), next); });
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/products", requireAuth, crud(Product, schemas.product));
@@ -48,6 +52,3 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
   console.error(err);
   res.status(500).json({ message: "Internal server error" });
 });
-
-await connectDatabase();
-app.listen(env.PORT, () => console.log(`API listening on http://localhost:${env.PORT}`));
